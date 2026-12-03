@@ -1,0 +1,29 @@
+<h2>History</h2>
+
+{% for r in records %}
+
+<p>
+
+{{ r.created }}
+
+|
+
+{{ r.bet_amount }}
+
+|
+
+{{ r.player_roll }}
+
+-
+
+{{ r.computer_roll }}
+
+|
+
+{{ r.result }}
+
+</p>
+
+{% endfor %}
+
+<br><button type="button" onclick="window.location.href='/'">home</button>

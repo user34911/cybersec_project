@@ -1,0 +1,32 @@
+<h1>L Secure Super Secure Dice Gambling</h1>
+
+<a href="/gamble/">Gamble</a><br>
+<a href="/search/">Search Users</a><br>
+<a href="/register/">Register</a><br>
+
+{% if user.is_authenticated %}
+Credits: {{ user.profile.credits }}
+
+<br><br>
+
+<a href="/profile/{{ user.id }}/">
+My Profile
+</a>
+
+<br>
+
+<a href="/history/{{ user.id }}/">
+My History
+</a>
+
+<br>
+
+<a href="/logout/">
+Logout
+</a>
+
+{% else %}
+
+<a href="/login/">Login</a><br>
+
+{% endif %}

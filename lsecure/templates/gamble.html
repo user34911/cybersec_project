@@ -1,0 +1,78 @@
+<h2>High Volatility Dice Investing</h2>
+
+<p>
+Current Balance:
+<strong>{{ credits }}</strong> credits
+</p>
+
+<form method="post">
+    {% csrf_token %}
+
+    <label>Bet:</label>
+    <input
+        type="number"
+        name="bet"
+        min="1"
+        value="{{ last_bet }}"
+        required>
+
+    <button type="submit">
+        Roll Dice
+    </button>
+</form>
+
+{% if result_data %}
+
+<hr>
+
+{% if result_data.error %}
+
+<p style="color:red">
+{{ result_data.error }}
+</p>
+
+{% else %}
+
+<p>
+Your Roll:
+<strong>{{ result_data.player_roll }}</strong>
+</p>
+
+<p>
+Computer Roll:
+<strong>{{ result_data.computer_roll }}</strong>
+</p>
+
+<p>
+Bet:
+<strong>{{ result_data.bet }}</strong>
+</p>
+
+<p>
+Result:
+<strong>{{ result_data.result }}</strong>
+</p>
+
+{% if result_data.result == "WIN" %}
+<p style="color:green">
+You won {{ result_data.bet }} credits!
+</p>
+{% elif result_data.result == "LOSE" %}
+<p style="color:red">
+You lost {{ result_data.bet }} credits!
+</p>
+{% else %}
+<p style="color:orange">
+It's a tie. No credits gained or lost.
+</p>
+{% endif %}
+
+<p>
+Current Balance:
+<strong>{{ result_data.credits }}</strong>
+</p>
+
+{% endif %}
+{% endif %}
+
+<br><button type="button" onclick="window.location.href='/'">home</button>

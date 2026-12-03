@@ -1,0 +1,30 @@
+<h2>Search</h2>
+
+<form>
+
+<input
+name="q">
+
+<button>
+Search
+</button>
+
+</form>
+
+<hr>
+
+{% for u in users %}
+
+<p>
+
+ID:
+{{ u.0 }}
+
+Username:
+{{ u.1 }}
+
+</p>
+
+{% endfor %}
+
+<br><button type="button" onclick="window.location.href='/'">home</button>

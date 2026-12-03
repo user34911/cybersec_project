@@ -1,0 +1,11 @@
+<h1>Login</h1>
+<form method="post">
+    {% csrf_token %}
+    <p>Username</p>
+    <input name="username">
+    <p>Password</p>
+    <input name="password" type="password">
+    <button type="submit">Login</button>
+</form>
+
+<br><button type="button" onclick="window.location.href='/'">home</button>

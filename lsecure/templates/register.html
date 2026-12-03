@@ -1,0 +1,32 @@
+<h2>Register</h2>
+
+<form method="post">
+{% csrf_token %}
+
+Username
+
+<input name="username">
+
+<br>
+
+Password
+
+<input
+name="password"
+type="password">
+
+<br>
+
+Recovery PIN
+
+<input name="pin">
+
+<br><br>
+
+<button>
+Register
+</button>
+
+</form>
+
+<br><button type="button" onclick="window.location.href='/'">home</button>
