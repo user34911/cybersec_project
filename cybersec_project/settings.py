@@ -38,6 +38,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'lsecure.apps.LsecureConfig',
+    # A07
+    #'axes',
 ]
 
 MIDDLEWARE = [
@@ -48,6 +50,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # A07 
+    #'axes.middleware.AxesMiddleware',
 ]
 
 ROOT_URLCONF = 'cybersec_project.urls'
@@ -126,3 +130,14 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+# A07 FIX:
+#
+#AUTHENTICATION_BACKENDS = [
+    #'axes.backends.AxesStandaloneBackend',
+    #'django.contrib.auth.backends.ModelBackend',
+#]
+
+#AXES_FAILURE_LIMIT = 5
+#AXES_COOLOFF_TIME = 1
+#AXES_LOCKOUT_PARAMETERS = ["username"]

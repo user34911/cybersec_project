@@ -21,6 +21,8 @@ from .models import (
     GambleHistory
 )
 
+# A02 fix:
+# from django.contrib.auth.hashers import make_password
 
 logger = logging.getLogger(__name__)
 
@@ -40,7 +42,6 @@ def register(request):
         profile.recovery_pin = pin
 
         # A02 CRYPTOGRAPHIC FAILURE FIX:
-        # from django.contrib.auth.hashers import make_password
         # profile.recovery_pin = make_password(pin)
 
         profile.save()
@@ -56,16 +57,10 @@ def insecure_login(request):
         password = request.POST["password"]
 
         try:
-            user = User.objects.get(username=username)
-            if password == "admin":
+            user = authenticate(request, username=username, password=password)
+            if user:
                 login(request, user)
-
                 return redirect("/")
-
-            # A07 IDENTIFICATION FAILURE FIX:
-            # user = authenticate(request, username=username, password=password)
-            # if user:
-            #     login(request, user)
 
             # A09 NO LOGGING FIX:
             # logger.warning(f"Failed login {username}")
@@ -184,14 +179,16 @@ def search_users(request):
 
         with connection.cursor() as cursor:
             cursor.execute(sql)
-            users = cursor.fetchall()
 
-        # A03 SQL INJECTION FIX:
-        # cursor.execute(
-        # """
-        # SELECT id, username
-        # FROM auth_user
-        # WHERE username LIKE %s
-        # """, [f"%{q}%"])
+            # A03 SQL INJECTION FIX:
+            # cursor.execute(
+            # """
+            # SELECT id, username
+            # FROM auth_user
+            # WHERE username LIKE %s
+            # """,
+            # [f"%{q}%"])
+
+            users = cursor.fetchall()
 
     return render(request, "search.html", {"users": users})
