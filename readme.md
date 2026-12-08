@@ -9,13 +9,19 @@ git clone git@github.com:user34911/cybersec_project.git
 ```
 Switch to the cloned folder and run
 ```
+python .\manage.py makemigrations
+```
+```
+python .\manage.py migrate
+```
+```
 python .\manage.py runserver
 ```
 ## General
 This project uses the 2021 [owasp list](https://top10.owasp.org/2021/A07_2021-Identification_and_Authentication_Failures/)
 
 ## Flaw 1 A01 Broken Access Control
-[Line 87 in `views.py`](https://github.com/user34911/cybersec_project/blob/e758adaef32626dbcfb7dd4aa3d6565a8c4a4117/lsecure/views.py#L87) 
+This flaw can be seen in two places. Firstly the flaw allowing access to profile pages can be found on [Line 82](https://github.com/user34911/cybersec_project/blob/a57a7cedec7ae062aac77072ec24cb63d1befac7/lsecure/views.py#L82) in `views.py`. The same flaw is also present on [Line 162](https://github.com/user34911/cybersec_project/blob/a57a7cedec7ae062aac77072ec24cb63d1befac7/lsecure/views.py#L162) of the same file
 
 ### Description on flaw
 In the insecure implementation the server doesn't check who is trying to access the profile information or history. As a result of this anyone can see everyone's profile and history including their recovery pin. For example when logged in as user *Alice* we can see our own profile and history.
@@ -44,6 +50,8 @@ After applying the fix we can again try logged in as *Alice* to access the same 
 This time we can see that the server doesn't let us access *Bob*'s profile or history instead giving us *forbidden*.
 
 ## Flaw 2 A02 Cryptographic Failures
+This flaw is located on [line 42](https://github.com/user34911/cybersec_project/blob/a57a7cedec7ae062aac77072ec24cb63d1befac7/lsecure/views.py#L42) in `views.py`.
+
 ### Description on flaw
 This app features recovery PIN's for every account, however these recovery PINs are not encrypted in any way and are stored as are. This obviously is not very secure and by for example accessing the User database we can currently see the security PIN of every account. For example by accessing the shell and looking at profile objects we can see every user's recovery pin
 
@@ -63,7 +71,7 @@ And when we go to look at all the users in shell again we can see that the there
 ![flaw-2-after-2](./screenshots/flaw-2-after-2.png)
 
 ## Flaw 3 A03 Injection
-[Line 189 in `views.py`](https://github.com/user34911/cybersec_project/blob/5e782df7193091ff5b1aee1d7f1309e3f23bfbd6/lsecure/views.py#L189)
+This flaw is present on [line 173](https://github.com/user34911/cybersec_project/blob/a57a7cedec7ae062aac77072ec24cb63d1befac7/lsecure/views.py#L173)  in `views.py`.
 
 ### Flaw description
 Any user can inject SQL commands into the search bar which then get executed as part of the command. This leaves the database vulnerable which of course isn't desireable. For example if we type in to the search `' OR 1=1 --` we can get all the users.
@@ -86,7 +94,7 @@ Now after the fix if we try searching the same keyword our search gives us nothi
 ![flaw-3-after-1](./screenshots/flaw-3-after-1.png)
 
 ## Flaw 4 A09 Security Logging and Monitoring Failures
-
+This flaw is present on [line 66](https://github.com/user34911/cybersec_project/blob/a57a7cedec7ae062aac77072ec24cb63d1befac7/lsecure/views.py#L66) in `views.py`.
 
 ### Flaw description
 There is no way for the server admin to know if someone has failed a login attempt. This means that someone could attack the server by repeatedly guessing passwords and no one would be any the wiser. The attack could easily drown in all the other GET/POST requests. When looking at the console and tring to login with incorrect credentials all we see is a POST
@@ -103,6 +111,7 @@ Now when trying to login with incorrect credentials we get a message in the cons
 ![flaw-4-after-1](./screenshots/flaw-4-after-1.png)
 
 ## Flaw 5 A07 Identification and Authentication Failures 
+This flaw is present in the `settings.py`. in the form of missing imports on lines [42](https://github.com/user34911/cybersec_project/blob/a57a7cedec7ae062aac77072ec24cb63d1befac7/cybersec_project/settings.py#L42) and [54](https://github.com/user34911/cybersec_project/blob/a57a7cedec7ae062aac77072ec24cb63d1befac7/cybersec_project/settings.py#L54). Then also in the same file from [line 136](https://github.com/user34911/cybersec_project/blob/a57a7cedec7ae062aac77072ec24cb63d1befac7/cybersec_project/settings.py#L136) onwards.
 
 ### Flaw description
 The server currently, even with logging enabled, allows automated attacks like brute forcing without doing anything to them. To demonstrate this we will keep the logging from the previous flaw on and try to repeatedly login to *bob*'s acocunt with incorrect credentials.
@@ -112,9 +121,33 @@ The server currently, even with logging enabled, allows automated attacks like b
 As can be seen we can attempt to login 7 consecutive times to *bob*'s account with no problems.
 
 ### How to fix
-This flaw can be fixed by enabling axing. This means that the server will lock the account that get's attacked after in our case 5 times for 1 hour. In practice this means simply adding a library that handles the axing in our stead and configuring it. After axing has been enabled we can once again try to login to this time *john*'s account concecutively with the wrong credentials.
+This flaw can be fixed by enabling axing. This means that the server will lock the account that get's attacked after in our case 5 times for 1 hour. In practice this means simply adding a library that handles the axing in our stead and configuring it. In this case Django axes was used, and enabling it just required one to add them to installed apps and middleware
+```
+INSTALLED_APPS = [
+    ...
+    'axes',
+
+MIDDLEWARE = [
+    ...
+    'axes.middleware.AxesMiddleware',
+]
+
+```
+And then configuring
+```
+AUTHENTICATION_BACKENDS = [
+    #'axes.backends.AxesStandaloneBackend',
+    #'django.contrib.auth.backends.ModelBackend',
+]
+
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = 1
+AXES_LOCKOUT_PARAMETERS = ["username"]
+```
+
+After axing has been enabled we can once again try to login to this time *john*'s account concecutively with the wrong credentials.
 
 ![flaw-5-after-1](./screenshots/flaw-5-after-1.png)
 ![flaw-5-after-2](./screenshots/flaw-5-after-2.png)
 
-Now after the fix we can see that every failed login attemt firstly gets recorded and when the maximum allowed number of tries gets exceeded that user get's locked, and the browser display an error message.
+Now after the fix we can see that every failed login attemt firstly gets recorded and when the maximum allowed number of tries gets exceeded that user get's locked, and the browser display an error message. In our case the limit is 5 tries and after that the user gets locked for 1 hour.
