@@ -5,6 +5,10 @@ In addition to dependencies used on the course you will need django-axes
 ```
 pip install django-axes
 ```
+or just
+```
+pip install -r requirements.txt
+```
 Copy the project into desired folder
 ```
 git clone git@github.com:user34911/cybersec_project.git

@@ -1,0 +1,2 @@
+Django>=5.0
+django-axes>=6.0
