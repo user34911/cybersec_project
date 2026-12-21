@@ -68,6 +68,11 @@ This flaw can be fixed by hashing the recovery PINs. In practice this can be sim
 ```
 profile.recovery_pin = make_password(pin)
 ```
+And then when recovering password check if PINs match by adding
+```
+if check_password(pin, profile.recovery_pin):
+...
+```
 Now after the fix we can make a new account named *jacob* with a recovery PIN *6767*
 
 ![flaw-2-after-1](./screenshots/flaw-2-after-1.png)
