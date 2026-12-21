@@ -22,7 +22,7 @@ from .models import (
 )
 
 # A02 fix:
-# from django.contrib.auth.hashers import make_password
+from django.contrib.auth.hashers import make_password, check_password
 
 logger = logging.getLogger(__name__)
 
@@ -49,6 +49,41 @@ def register(request):
         return redirect("/login/")
 
     return render(request, "register.html")
+
+
+def recover_password(request):
+    error = None
+    success = None
+    if request.method == "POST":
+        username = request.POST.get("username")
+        pin = request.POST.get("pin")
+        new_password = request.POST.get("new_password")
+
+        try:
+            user = User.objects.get(username=username)
+            profile = user.profile
+
+            if profile.recovery_pin == pin:
+            # A02 FIX: (comment out if statement above)
+            # if check_password(pin, profile.recovery_pin):
+                user.set_password(new_password)
+                user.save()
+                success = "Password changed successfully!"
+
+            else:
+                error = "Incorrect recovery PIN"
+
+        except User.DoesNotExist:
+            error = "User does not exist"
+
+    return render(
+        request,
+        "recover.html",
+        {
+            "error": error,
+            "success": success
+        }
+    )
 
 
 def insecure_login(request):

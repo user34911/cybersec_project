@@ -10,4 +10,5 @@ urlpatterns = [
     path("history/<int:user_id>/", views.history),
     path("gamble/", views.gamble),
     path("search/", views.search_users),
+    path("recover/", views.recover_password)
 ]
