@@ -56,7 +56,7 @@ After applying the fix we can again try logged in as *Alice* to access the same 
 This time we can see that the server doesn't let us access *Bob*'s profile or history instead giving us *forbidden*.
 
 ## Flaw 2 A02 Cryptographic Failures
-This flaw is located on [line 42](https://github.com/user34911/cybersec_project/blob/a57a7cedec7ae062aac77072ec24cb63d1befac7/lsecure/views.py#L42) in `views.py`.
+This flaw is located on [line 42](https://github.com/user34911/cybersec_project/blob/a57a7cedec7ae062aac77072ec24cb63d1befac7/lsecure/views.py#L42) and [line 211](https://github.com/user34911/cybersec_project/blob/3adc310f1b534ef55b47f442556432d175c2f55c/lsecure/views.py#L211) in `views.py`.
 
 ### Description on flaw
 This app features recovery PIN's for every account, however these recovery PINs are not encrypted in any way and are stored as are. This obviously is not very secure and by for example accessing the User database we can currently see the security PIN of every account. For example by accessing the shell and looking at profile objects we can see every user's recovery pin
