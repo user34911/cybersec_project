@@ -76,14 +76,7 @@ def recover_password(request):
         except User.DoesNotExist:
             error = "User does not exist"
 
-    return render(
-        request,
-        "recover.html",
-        {
-            "error": error,
-            "success": success
-        }
-    )
+    return render(request, "recover.html", {"error": error, "success": success})
 
 
 def insecure_login(request):
