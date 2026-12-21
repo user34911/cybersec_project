@@ -51,34 +51,6 @@ def register(request):
     return render(request, "register.html")
 
 
-def recover_password(request):
-    error = None
-    success = None
-    if request.method == "POST":
-        username = request.POST.get("username")
-        pin = request.POST.get("pin")
-        new_password = request.POST.get("new_password")
-
-        try:
-            user = User.objects.get(username=username)
-            profile = user.profile
-
-            if profile.recovery_pin == pin:
-            # A02 FIX: (comment out if statement above)
-            # if check_password(pin, profile.recovery_pin):
-                user.set_password(new_password)
-                user.save()
-                success = "Password changed successfully!"
-
-            else:
-                error = "Incorrect recovery PIN"
-
-        except User.DoesNotExist:
-            error = "User does not exist"
-
-    return render(request, "recover.html", {"error": error, "success": success})
-
-
 def insecure_login(request):
     if request.method == "POST":
         username = request.POST["username"]
@@ -220,3 +192,31 @@ def search_users(request):
             users = cursor.fetchall()
 
     return render(request, "search.html", {"users": users})
+
+
+def recover_password(request):
+    error = None
+    success = None
+    if request.method == "POST":
+        username = request.POST.get("username")
+        pin = request.POST.get("pin")
+        new_password = request.POST.get("new_password")
+
+        try:
+            user = User.objects.get(username=username)
+            profile = user.profile
+
+            if profile.recovery_pin == pin:
+            # A02 FIX: (comment out if statement above)
+            # if check_password(pin, profile.recovery_pin):
+                user.set_password(new_password)
+                user.save()
+                success = "Password changed successfully!"
+
+            else:
+                error = "Incorrect recovery PIN"
+
+        except User.DoesNotExist:
+            error = "User does not exist"
+
+    return render(request, "recover.html", {"error": error, "success": success})
