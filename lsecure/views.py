@@ -22,7 +22,7 @@ from .models import (
 )
 
 # A02 fix:
-from django.contrib.auth.hashers import make_password, check_password
+# from django.contrib.auth.hashers import make_password, check_password
 
 logger = logging.getLogger(__name__)
 
